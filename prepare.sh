@@ -87,3 +87,4 @@ sed -i 's/^PKG_SOURCE_DATE:=.*/PKG_SOURCE_DATE:=2026-12-06/' package/kernel/mt76
 sed -i 's/^PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=ddead0a725dee429bfd4a07be0402c880325ae27/' package/kernel/mt76/Makefile
 sed -i '/^PKG_MIRROR_HASH:=/d' package/kernel/mt76/Makefile
 grep -E 'PKG_SOURCE_DATE|PKG_SOURCE_VERSION' package/kernel/mt76/Makefile
+rm -rf package/kernel/mt76/patches
