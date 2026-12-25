@@ -81,10 +81,17 @@ fi
 # if [ -f "feeds/packages/lang/rust/Makefile" ]; then
 #     sed -i 's/download-ci-llvm=true/download-ci-llvm=false/g' "feeds/packages/lang/rust/Makefile"
 # fi
-# ===== 升级 mt76 驱动到 2026-12-06（含 MT7916 RX NAPI 修复） =====
-echo "patch mt76 to 2026-12-06"
-sed -i 's/^PKG_SOURCE_DATE:=.*/PKG_SOURCE_DATE:=2026-12-06/' package/kernel/mt76/Makefile
-sed -i 's/^PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=ddead0a725dee429bfd4a07be0402c880325ae27/' package/kernel/mt76/Makefile
-sed -i '/^PKG_MIRROR_HASH:=/d' package/kernel/mt76/Makefile
+# ===== 同步 OpenWrt main 的 mac80211(backports 7.2) + mt76(2026-12-17) =====
+echo "sync mac80211 7.2 + mt76 2026-12-17 from openwrt main"
+cp package/kernel/mac80211/patches/build/310-backports-handle-sk_requests_wifi_status-upstream-backport.patch /tmp/310-sk_requests.patch
+rm -rf /tmp/owrt-main /tmp/owrt-main.tar.gz
+mkdir -p /tmp/owrt-main
+curl -L --fail --retry 3 -o /tmp/owrt-main.tar.gz https://codeload.github.com/openwrt/openwrt/tar.gz/refs/heads/main
+tar -xzf /tmp/owrt-main.tar.gz -C /tmp/owrt-main --strip-components=1 \
+  openwrt-main/package/kernel/mac80211 openwrt-main/package/kernel/mt76
+rm -rf package/kernel/mac80211 package/kernel/mt76
+cp -a /tmp/owrt-main/package/kernel/mac80211 package/kernel/mac80211
+cp -a /tmp/owrt-main/package/kernel/mt76 package/kernel/mt76
+cp /tmp/310-sk_requests.patch package/kernel/mac80211/patches/build/310-backports-handle-sk_requests_wifi_status-upstream-backport.patch
+grep -E 'PKG_SOURCE_VERSION|PKG_HASH' package/kernel/mac80211/Makefile | head -n 4
 grep -E 'PKG_SOURCE_DATE|PKG_SOURCE_VERSION' package/kernel/mt76/Makefile
-rm -rf package/kernel/mt76/patches
