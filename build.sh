@@ -12,9 +12,6 @@ echo "diff initial config and new config (from new config only):"
 diff ../xgp.config .config | grep -e "^>" | grep -v "^> #"
 echo "check device exist"
 grep -Fxq "CONFIG_TARGET_rockchip_armv8_DEVICE_nlnet_xiguapi-v3=y" .config || exit 1
-echo "prebuild mac80211 verbose"
-make V=s -j$(nproc) package/kernel/mac80211/compile || { echo "mac80211 prebuild failed"; exit 1; }
-
 
 year=$(date +%y)
 month=$(date +%-m)
@@ -38,7 +35,7 @@ echo "ZZ_BUILD_DATE='${zz_build_date}'" >> files/etc/zz_build_id
 echo "ZZ_BUILD_REPO_HASH='$(cd .. && git rev-parse HEAD)'" >> files/etc/zz_build_id
 echo "ZZ_BUILD_IMM_HASH='$(git rev-parse HEAD)'" >> files/etc/zz_build_id
 
-MAKE_V=${1:-0}
+MAKE_V=${1:-s}
 echo "make immortalwrt"
 make V=$MAKE_V -j$(nproc) || {
     echo "make failed";
