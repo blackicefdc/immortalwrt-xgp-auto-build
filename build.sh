@@ -12,6 +12,9 @@ echo "diff initial config and new config (from new config only):"
 diff ../xgp.config .config | grep -e "^>" | grep -v "^> #"
 echo "check device exist"
 grep -Fxq "CONFIG_TARGET_rockchip_armv8_DEVICE_nlnet_xiguapi-v3=y" .config || exit 1
+echo "prebuild mac80211 verbose"
+make V=s -j$(nproc) package/kernel/mac80211/compile || { echo "mac80211 prebuild failed"; exit 1; }
+
 
 year=$(date +%y)
 month=$(date +%-m)
