@@ -102,5 +102,6 @@ new = "+#if LINUX_VERSION_IS_GEQ(6,15,0) || (LINUX_VERSION_IS_GEQ(6,12,114) && !
 assert old in s, "210 patch pattern not found"
 p.write_text(s.replace(old, new))
 PY
+rm -f package/kernel/mac80211/patches/subsys/007-netfilter-flowtable-restore-ieee80211-forward-path.patch
 grep -E 'PKG_SOURCE_VERSION|PKG_HASH' package/kernel/mac80211/Makefile | head -n 4
 grep -E 'PKG_SOURCE_DATE|PKG_SOURCE_VERSION' package/kernel/mt76/Makefile
