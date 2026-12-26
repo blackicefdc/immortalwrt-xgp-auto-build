@@ -93,5 +93,14 @@ rm -rf package/kernel/mac80211 package/kernel/mt76
 cp -a /tmp/owrt-main/package/kernel/mac80211 package/kernel/mac80211
 cp -a /tmp/owrt-main/package/kernel/mt76 package/kernel/mt76
 cp /tmp/310-sk_requests.patch package/kernel/mac80211/patches/build/310-backports-handle-sk_requests_wifi_status-upstream-backport.patch
+python3 - <<'PY'
+from pathlib import Path
+p = Path("package/kernel/mac80211/patches/build/210-wireless_netns_local_backport.patch")
+s = p.read_text()
+old = "+#if LINUX_VERSION_IS_GEQ(6,15,0)\n"
+new = "+#if LINUX_VERSION_IS_GEQ(6,15,0) || (LINUX_VERSION_IS_GEQ(6,12,114) && !LINUX_VERSION_IS_GEQ(6,13,0))\n"
+assert old in s, "210 patch pattern not found"
+p.write_text(s.replace(old, new))
+PY
 grep -E 'PKG_SOURCE_VERSION|PKG_HASH' package/kernel/mac80211/Makefile | head -n 4
 grep -E 'PKG_SOURCE_DATE|PKG_SOURCE_VERSION' package/kernel/mt76/Makefile
